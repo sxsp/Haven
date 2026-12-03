@@ -44,6 +44,15 @@ style.textContent = `
   label.checkbox-row:has(#new-channel-voice) { display: none !important; }
   #update-banner { display: none !important; }
 
+  /* The runtime's scroller paints children past the card edge while the
+     profile editor is scrolled. Force a paint clip on the two profile
+     surfaces so nothing can render outside the rounded card. */
+  #rename-modal .modal, .profile-popup {
+    contain: paint;
+    overscroll-behavior: contain;
+  }
+  #rename-modal .modal { overflow-x: hidden; overflow-y: auto; }
+
   /* Packaged app: these admin panels manage the host machine or download
      updates; neither exists here. */
   [data-target="section-update"], [data-target="section-extension-updates"],
