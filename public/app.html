@@ -89,7 +89,7 @@
             </h5>
             <div class="collapsible-section-body" id="join-section-body">
               <div class="input-row">
-                <input type="text" id="channel-code-input"
+                <input type="text" id="channel-code-input" aria-label="频道代码"
                        data-i18n-placeholder="app.sidebar.join_placeholder" placeholder="Enter code..." maxlength="8" spellcheck="false">
                 <button id="join-channel-btn" class="btn-sm btn-accent" data-i18n="app.sidebar.join_btn">Join</button>
               </div>
@@ -107,9 +107,9 @@
                 <button id="new-channel-template-del" class="btn-sm" type="button" data-i18n-title="app.sidebar.templates.delete_title" title="Delete this saved template" style="display:none">🗑</button>
               </div>
               <div class="input-row">
-                <input type="text" id="new-channel-name"
+                <input type="text" id="new-channel-name" aria-label="频道名称"
                        data-i18n-placeholder="app.sidebar.channel_name_placeholder" placeholder="Channel name..." maxlength="50">
-                <button id="create-channel-btn" class="btn-sm btn-accent">+</button>
+                <button id="create-channel-btn" class="btn-sm btn-accent" aria-label="创建频道" title="创建频道">+</button>
               </div>
               <label class="checkbox-row" data-i18n-title="app.sidebar.private_hint" title="Invite-only" style="margin:6px 0 2px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.8rem;opacity:0.8">
                 <input type="checkbox" id="new-channel-private">

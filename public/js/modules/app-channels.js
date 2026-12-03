@@ -607,6 +607,14 @@ _renderChannels() {
     const el = document.createElement('div');
     el.className = 'channel-item' + (isSub ? ' sub-channel-item' : '') + (ch.is_private ? ' private-channel' : '') + (ch.code === this.currentChannel ? ' active' : '');
     el.dataset.code = ch.code;
+    // The row is a clickable div; give it a name and role so the desktop's
+    // assistant (and keyboard users) can operate it.
+    el.setAttribute('role', 'button');
+    el.tabIndex = 0;
+    el.setAttribute('aria-label', `${isSub ? '子频道' : '频道'} ${ch.name}`);
+    el.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+    });
     if (isSub) el.dataset.parentId = ch.parent_channel_id;
 
     const hasSubs = !isSub && (subChannelMap[ch.id] || []).length > 0;
@@ -1096,6 +1104,12 @@ _renderChannels() {
       el.className = 'channel-item dm-item' + (ch.code === this.currentChannel ? ' active' : '');
       el.dataset.code = ch.code;
       const dmName = getDmName(ch);
+      el.setAttribute('role', 'button');
+      el.tabIndex = 0;
+      el.setAttribute('aria-label', `${ch.is_group ? '群组私信' : '私信'} ${dmName}`);
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); el.click(); }
+      });
       el.innerHTML = `
         <span class="channel-hash">${ch.is_group ? '👥' : '@'}</span>
         <span class="channel-name">${this._escapeHtml(dmName)}</span>
