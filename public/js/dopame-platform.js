@@ -21,6 +21,18 @@ for (const [key, value] of Object.entries(flags)) {
 // the server-side prefs even for browsers that already migrated once.
 try { localStorage.removeItem('haven_promo_prefs_migrated') } catch { /* storage unavailable */ }
 
+// Use the bundled Twemoji COLR font for emoji. The runtime's font renderer
+// cannot draw the bitmap color format some Linux emoji fonts (Noto Color
+// Emoji) use, and logs `Unsupported output_color_type` for every glyph on
+// every frame; COLR draws as vector layers instead. Only when the user has
+// not picked an emoji style explicitly.
+try {
+  if (!localStorage.getItem('haven-emoji-style')) {
+    localStorage.setItem('haven-emoji-style', 'twemoji')
+    document.documentElement.setAttribute('data-emoji-style', 'twemoji')
+  }
+} catch { /* storage unavailable */ }
+
 const style = document.createElement('style')
 style.textContent = `
   /* No WebRTC in the Dopame runtime. */
