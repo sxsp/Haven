@@ -19,7 +19,10 @@
  */
 
 class HavenE2E {
-  constructor() {
+  constructor(userId) {
+    // IndexedDB is shared by every account in the app, so each user's key
+    // pair lives under its own slot instead of the old global 'pub'/'priv'.
+    this._userId = userId != null ? String(userId) : 'anon';
     this._db = null;
     this._keyPair = null;
     this._publicKeyJwk = null;
@@ -642,7 +645,7 @@ class HavenE2E {
     return new Promise(resolve => {
       try {
         const tx = this._db.transaction('keys', 'readonly');
-        const r = tx.objectStore('keys').get('last_generate_attempt');
+        const r = tx.objectStore('keys').get(this._slot('last_generate_attempt'));
         tx.oncomplete = () => resolve(typeof r.result === 'number' ? r.result : 0);
         tx.onerror = () => resolve(0);
       } catch { resolve(0); }
@@ -654,8 +657,8 @@ class HavenE2E {
       try {
         const tx = this._db.transaction('keys', 'readwrite');
         const s = tx.objectStore('keys');
-        if (val === null) s.delete('last_generate_attempt');
-        else s.put(val, 'last_generate_attempt');
+        if (val === null) s.delete(this._slot('last_generate_attempt'));
+        else s.put(val, this._slot('last_generate_attempt'));
         tx.oncomplete = () => resolve();
         tx.onerror = () => resolve();
       } catch { resolve(); }
@@ -727,6 +730,10 @@ class HavenE2E {
     }
   }
 
+  _slot(name) {
+    return `${name}:${this._userId}`;
+  }
+
   /**
    * Clear local IndexedDB keys.
    */
@@ -734,8 +741,8 @@ class HavenE2E {
     return new Promise((resolve, reject) => {
       const tx = this._db.transaction('keys', 'readwrite');
       const s  = tx.objectStore('keys');
-      s.delete('pub');
-      s.delete('priv');
+      s.delete(this._slot('pub'));
+      s.delete(this._slot('priv'));
       tx.oncomplete = () => resolve();
       tx.onerror    = () => reject(tx.error);
     });
@@ -766,8 +773,8 @@ class HavenE2E {
     return new Promise((resolve, reject) => {
       const tx = this._db.transaction('keys', 'readwrite');
       const s  = tx.objectStore('keys');
-      s.put(pair.publicKey, 'pub');
-      s.put(pair.privateKey, 'priv');
+      s.put(pair.publicKey, this._slot('pub'));
+      s.put(pair.privateKey, this._slot('priv'));
       tx.oncomplete = () => resolve();
       tx.onerror    = () => reject(tx.error);
     });
@@ -777,8 +784,8 @@ class HavenE2E {
     return new Promise((resolve, reject) => {
       const tx = this._db.transaction('keys', 'readonly');
       const s  = tx.objectStore('keys');
-      const a  = s.get('pub');
-      const b  = s.get('priv');
+      const a  = s.get(this._slot('pub'));
+      const b  = s.get(this._slot('priv'));
       tx.oncomplete = () => resolve(a.result && b.result ? { publicKey: a.result, privateKey: b.result } : null);
       tx.onerror    = () => reject(tx.error);
     });

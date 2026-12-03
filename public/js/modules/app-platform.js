@@ -988,7 +988,7 @@ async _setupDesktopAppPrefs() {
 async _initE2E() {
   if (typeof HavenE2E === 'undefined') return;
   try {
-    this.e2e = new HavenE2E();
+    this.e2e = new HavenE2E(this.user?.id);
     // Read the password-derived wrapping key from sessionStorage (set during login).
     // On auto-login (JWT, no password) this will be null (IndexedDB-only mode).
     const wrappingKey = sessionStorage.getItem('haven_e2e_wrap') || null;
@@ -1200,7 +1200,7 @@ async _recoverE2EFromBackup() {
   // Ensure we have an E2E instance even if init failed.
   if (!this.e2e) {
     if (typeof HavenE2E !== 'undefined') {
-      this.e2e = new HavenE2E();
+      this.e2e = new HavenE2E(this.user?.id);
       await this.e2e._openDB();
     } else {
       this._showToast(t('platform.e2e.module_unavailable'), 'error');
@@ -1425,7 +1425,7 @@ async _submitE2EPassword() {
     }
 
     // Re-initialize E2E with the wrapping key
-    if (!this.e2e) this.e2e = new HavenE2E();
+    if (!this.e2e) this.e2e = new HavenE2E(this.user?.id);
     const ok = await this.e2e.init(this.socket, wrappingKey);
 
     if (ok) {
@@ -1806,7 +1806,7 @@ async _performE2EKeyReset() {
   // Ensure we have an E2E instance (may be null if init failed earlier)
   if (!this.e2e) {
     if (typeof HavenE2E !== 'undefined') {
-      this.e2e = new HavenE2E();
+      this.e2e = new HavenE2E(this.user?.id);
       await this.e2e._openDB();
     } else {
       this._showToast(t('platform.e2e.module_unavailable'), 'error');
