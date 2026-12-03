@@ -57,12 +57,24 @@ const UNPROCESSED_DIR = path.join(DATA_DIR, 'unprocessed');
 // storage once the route admits it (src/storage).
 const STAGING_DIR = path.join(UNPROCESSED_DIR, 'staging');
 
+// Static pages and assets. In a built Dopame app they live in web/ next to
+// backend/; HAVEN_WEB_ROOT points there because Bun.build inlines __dirname.
+const WEB_ROOT = process.env.HAVEN_WEB_ROOT
+  ? path.resolve(process.env.HAVEN_WEB_ROOT)
+  : path.join(__dirname, '..', 'public');
+// Extensions are writable, so they belong in the data directory, not the
+// read-only install package.
+const PLUGINS_DIR = path.join(DATA_DIR, 'plugins');
+const THEMES_DIR = path.join(DATA_DIR, 'themes');
+
 // Ensure sub-directories exist
 fs.mkdirSync(CERTS_DIR,                { recursive: true });
 fs.mkdirSync(UPLOADS_DIR,             { recursive: true });
 fs.mkdirSync(DELETED_ATTACHMENTS_DIR, { recursive: true });
 fs.mkdirSync(UNPROCESSED_DIR,         { recursive: true });
 fs.mkdirSync(STAGING_DIR,             { recursive: true });
+fs.mkdirSync(PLUGINS_DIR,             { recursive: true });
+fs.mkdirSync(THEMES_DIR,              { recursive: true });
 
 // ── One-time migration: move data from old project-dir locations ─────
 const PROJECT_ROOT = path.join(__dirname, '..');
@@ -109,4 +121,4 @@ migrateFile('.env',           ENV_PATH);
 migrateDir('certs',           CERTS_DIR);
 migrateDir('public/uploads',  UPLOADS_DIR);
 
-module.exports = { getDataDir, DATA_DIR, DB_PATH, ENV_PATH, CERTS_DIR, UPLOADS_DIR, DELETED_ATTACHMENTS_DIR, GAMES_ROMS_DIR, UNPROCESSED_DIR, STAGING_DIR };
+module.exports = { getDataDir, DATA_DIR, DB_PATH, ENV_PATH, CERTS_DIR, UPLOADS_DIR, DELETED_ATTACHMENTS_DIR, GAMES_ROMS_DIR, UNPROCESSED_DIR, STAGING_DIR, WEB_ROOT, PLUGINS_DIR, THEMES_DIR };

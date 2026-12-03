@@ -8,12 +8,11 @@ const multer = require('multer');
 const privacyPass = require('../privacyPass');
 const storage = require('../storage');
 const { auditHttp } = require('../httpAudit');
-const { DATA_DIR, STAGING_DIR } = require('../paths');
+const { DATA_DIR, STAGING_DIR, WEB_ROOT } = require('../paths');
 const { verifyToken } = require('../auth');
 const { sanitizeSoundName } = require('../socketHandlers');
 const createPermissions = require('../socketHandlers/asyncPermissions');
 const { lockUserPreferences } = require('../db/userPreferences');
-const ROOT = path.join(__dirname, '..', '..');
 
 function customSound(db, name) {
   const lock = db.kind === 'postgres' ? ' FOR SHARE' : '';
@@ -478,7 +477,7 @@ module.exports = function registerMediaLibrary(deps) {
       const db = getDb();
       const existing = db.prepare('SELECT COUNT(*) as c FROM stickers').get();
       if (existing && existing.c > 0) return;
-      const seedDir = path.join(ROOT, 'public', 'starter-stickers');
+      const seedDir = path.join(WEB_ROOT, 'starter-stickers');
       if (!fs.existsSync(seedDir)) return;
       const files = fs.readdirSync(seedDir).filter(f => /\.(svg|png|gif|webp|jpg|jpeg)$/i.test(f));
       const insert = db.prepare(

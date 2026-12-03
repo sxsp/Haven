@@ -1,7 +1,6 @@
 'use strict';
 
 const crypto = require('crypto');
-const path = require('node:path');
 const { utcStamp, isInt, isValidUploadPath, VALID_ROLE_PERMS, normalizeWordGroups, validEscalation } = require('./helpers');
 const { NEVER_SENT_SETTINGS, ADMIN_ONLY_SETTINGS, createSettingEffects } = require('./settingEffects');
 const { normalizeBlockedExtensions } = require('../uploadBlocklist');
@@ -16,8 +15,7 @@ const memberDefaults = require('../memberDefaults');
 const { MEDIA_GROUP_LAYOUTS } = require('../mediaGroup');
 const { reachableChannel } = require('./channelAccess');
 const { cleanWebhookName, cleanWebhookAvatarUrl } = require('../webhookFields');
-
-const THEMES_DIR = path.join(__dirname, '..', '..', 'themes');
+const { THEMES_DIR } = require('../paths');
 
 module.exports = function register(socket, ctx) {
   const {

@@ -3,12 +3,10 @@
 // Defaults for new members (#5739): the admin's controls, and the one-time
 // hand-over of the account-level defaults to each member.
 
-const path = require('node:path');
 const memberDefaults = require('../memberDefaults');
 const { createSettingEffects } = require('./settingEffects');
 const { BUILTIN_THEMES, compatibleThemeFiles, validatedThemeDefault } = require('../themeMetadata');
-
-const THEMES_DIR = path.join(__dirname, '..', '..', 'themes');
+const { THEMES_DIR } = require('../paths');
 
 // The server's Default Theme a shared theme can stand in for: a built-in, or
 // a published custom theme that still works. '' when it can be neither.

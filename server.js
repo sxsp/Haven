@@ -1,6 +1,6 @@
 (async () => {
 // ── Resolve data directory BEFORE loading .env ────────────
-const { DATA_DIR, DB_PATH, ENV_PATH, CERTS_DIR, UPLOADS_DIR, DELETED_ATTACHMENTS_DIR, GAMES_ROMS_DIR } = require('./src/paths');
+const { DATA_DIR, DB_PATH, ENV_PATH, CERTS_DIR, UPLOADS_DIR, DELETED_ATTACHMENTS_DIR, GAMES_ROMS_DIR, WEB_ROOT, PLUGINS_DIR, THEMES_DIR } = require('./src/paths');
 const { purgeDeletedAttachments, resolveDeletedRetentionDays } = require('./src/deletedAttachments');
 const { trimUploadsToLimit } = require('./src/uploadsTrim');
 
@@ -665,7 +665,7 @@ require('./src/db/postgres/http').installPostgresPreviewHttp(app);
 // year and skip revalidation. A ?v= bump in style.css busts the cache when a
 // file is ever replaced. Mounted before the general /public handler so these
 // win over its always-revalidate (maxAge:0) policy.
-app.use('/fonts', express.static(path.join(__dirname, 'public', 'fonts'), {
+app.use('/fonts', express.static(path.join(WEB_ROOT, 'fonts'), {
   dotfiles: 'deny',
   maxAge: '1y',
   immutable: true,
@@ -701,7 +701,7 @@ if (RUFFLE_DIR) {
 app.use('/games/roms', express.static(GAMES_ROMS_DIR, { dotfiles: 'deny', maxAge: 0 }));
 
 // ── Static files with caching ────────────────────────────
-app.use(express.static(path.join(__dirname, 'public'), {
+app.use(express.static(path.join(WEB_ROOT), {
   dotfiles: 'deny',       // block .env, .git, etc.
   etag: true,             // ETag for conditional requests
   lastModified: true,     // Last-Modified header
@@ -715,8 +715,7 @@ app.use('/uploads', blockInternalUploads);
 app.use('/uploads', serveUploads(storage));
 
 // ── Plugin & Theme file serving ─────────────────────────
-const PLUGINS_DIR = path.join(__dirname, 'plugins');
-const THEMES_DIR  = path.join(__dirname, 'themes');
+// PLUGINS_DIR and THEMES_DIR come from src/paths.js (writable data directory).
 const {
   compatibleThemeFiles,
   createThemeFileMiddleware,
@@ -1158,7 +1157,7 @@ app.post('/api/tunnel/sync', express.json(), async (req, res) => {
 });
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(WEB_ROOT, 'index.html'));
 });
 
 app.get('/app', (req, res) => {
@@ -1166,7 +1165,7 @@ app.get('/app', (req, res) => {
   // Inject current version into cache-busting query strings so client
   // assets are never served stale after an update (especially in Electron).
   const ver = require('./package.json').version;
-  let html = fs.readFileSync(path.join(__dirname, 'public', 'app.html'), 'utf8');
+  let html = fs.readFileSync(path.join(WEB_ROOT, 'app.html'), 'utf8');
   html = html.replace(/(\?v=)[^"']*/g, `$1${ver}`);
   res.type('html').send(html);
 });
@@ -1187,7 +1186,7 @@ app.get('/invite/:vanityCode', inviteLinkLimiter, (req, res) => {
 });
 
 app.get('/games/flappy', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'games', 'flappy.html'));
+  res.sendFile(path.join(WEB_ROOT, 'games', 'flappy.html'));
 });
 
 // ── Donors / sponsors list (loaded from donors.json) ──
@@ -1609,7 +1608,7 @@ require('./src/routes/changelog')({ app, verifyToken });
 
 // ── Games list endpoint: discover available games ──
 app.get('/api/games', (req, res) => {
-  const gamesDir = path.join(__dirname, 'public', 'games');
+  const gamesDir = path.join(WEB_ROOT, 'games');
   const fs2 = require('fs');
   try {
     const entries = fs2.readdirSync(gamesDir, { withFileTypes: true });
@@ -3118,6 +3117,9 @@ if (useSSL) {
 
 // Socket.IO: locked down
 const io = new Server(server, {
+  // The bundled backend has no node_modules at runtime; the client script is
+  // shipped as a static file instead (public/js/socket.io.min.js).
+  serveClient: false,
   cors: {
     origin: false,         // same-origin only, no cross-site connections
   },

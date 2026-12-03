@@ -4,10 +4,9 @@
 const fs = require('fs');
 const path = require('path');
 const { verifyToken } = require('../auth');
-const { GAMES_ROMS_DIR } = require('../paths');
+const { GAMES_ROMS_DIR, WEB_ROOT } = require('../paths');
 const storage = require('../storage');
 const { blockedUploadType } = require('../uploadBlocklist');
-const ROOT = path.join(__dirname, '..', '..');
 
 module.exports = function registerUploads(deps) {
   const { uploadDiskGuard, app, recordUploadOwnership, uploadScopeFromRequest, uploadCapMb, verifyAdminFromDb, userHasPermission, upload, fileUpload, uploadLimiter } = deps;
@@ -146,7 +145,7 @@ module.exports = function registerUploads(deps) {
   // New downloads go to the data folder so they survive updates. Games
   // installed before that, in the app's own folder, still count.
   const ROMS_DIR = GAMES_ROMS_DIR;
-  const OLD_ROMS_DIR = path.join(ROOT, 'public', 'games', 'roms');
+  const OLD_ROMS_DIR = path.join(WEB_ROOT, 'games', 'roms');
   const romInstalled = (file) => fs.existsSync(path.join(ROMS_DIR, file)) || fs.existsSync(path.join(OLD_ROMS_DIR, file));
   const FLASH_ROM_MANIFEST = [
     { file: 'flight-759879f9.swf',    url: 'https://raw.githubusercontent.com/ancsemi/Haven/ccf21d874c5502eefccc7a46fe525a793e0bc603/public/games/roms/flight-759879f9.swf',    size: 8570000 },

@@ -3,7 +3,6 @@
 // Explicit migration preview: these handlers use PostgreSQL only. The full
 // SQLite socket runtime keeps its existing atomic write paths and workers.
 const crypto = require('crypto');
-const path = require('path');
 const { verifyTokenAsync } = require('../auth');
 const createPermissions = require('./asyncPermissions');
 const createChannelLists = require('./channelList');
@@ -25,7 +24,7 @@ const writeAudit = require('../db/postgres/audit');
 const createEncryptionKeyReads = require('../db/encryptionKeys');
 const createReadPositions = require('../db/readPositions');
 const emitChannelRead = require('./channelReadEvents');
-const THEMES_DIR = path.join(__dirname, '..', '..', 'themes');
+const { THEMES_DIR } = require('../paths');
 
 function setupPostgresPreview(io, db, { isIpBanned = () => false } = {}) {
   const permissions = createPermissions(db);
