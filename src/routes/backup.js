@@ -143,8 +143,8 @@ module.exports = function registerBackup(deps) {
           try { db.exec('PRAGMA wal_checkpoint(TRUNCATE)'); } catch { /* optional tidy-up; VACUUM INTO reads a consistent snapshot either way */ }
           const safePath = tmpDb.replace(/'/g, "''");
           db.prepare(`VACUUM INTO '${safePath}'`).run();
-          const Database = require('better-sqlite3');
-          const tmp = new Database(tmpDb);
+          const { openSqlite } = require('../db/sqlite');
+          const tmp = openSqlite(tmpDb);
           try {
             // Two-factor secrets and one-time codes never leave the server. With
             // someone's secret, whoever held the backup could make their codes,
@@ -230,8 +230,8 @@ module.exports = function registerBackup(deps) {
   // The restore replaces the database, log included, so its own entry is
   // written into the restored copy before the swap.
   function auditRestoreInto(dbFile, user, manifest) {
-    const Database = require('better-sqlite3');
-    const restored = new Database(dbFile);
+    const { openSqlite } = require('../db/sqlite');
+    const restored = openSqlite(dbFile);
     try {
       const hasLog = restored.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'audit_log'").get();
       if (!hasLog) return;
@@ -244,8 +244,8 @@ module.exports = function registerBackup(deps) {
   }
 
   function markRestoredMedia(dbFile) {
-    const Database = require('better-sqlite3');
-    const restored = new Database(dbFile);
+    const { openSqlite } = require('../db/sqlite');
+    const restored = openSqlite(dbFile);
     try {
       restored.prepare("DELETE FROM server_settings WHERE key = 'media_index_built'").run();
       restored.prepare("INSERT OR REPLACE INTO server_settings (key, value) VALUES ('media_restore_pending', '1')").run();

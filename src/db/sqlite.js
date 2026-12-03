@@ -6,7 +6,7 @@
 // gives converted callers real promises for get/all/run, including failures.
 // SQLite work still runs on the main thread; a worker driver can come later.
 
-const Database = require('better-sqlite3');
+const { Database } = require('bun:sqlite');
 const path = require('path');
 
 // ── Prepared-statement cache ──────────────────────────────
@@ -101,6 +101,20 @@ class SqliteDatabase extends Database {
     }
   }
 
+  // better-sqlite3 exposes db.pragma(); Bun's built-in SQLite does not.
+  // Query-style PRAGMAs return their rows, assignment-style ones return [].
+  // Startup pragmas are best-effort: an option this SQLite build lacks must
+  // not stop the server (the old driver only failed on a real open error).
+  pragma(text) {
+    const sql = 'PRAGMA ' + String(text);
+    try {
+      return this.query(sql).all();
+    } catch {
+      try { this.run(sql); } catch { /* unsupported option: keep the defaults */ }
+      return [];
+    }
+  }
+
   // ── Statement cache: intercept db.prepare() ──────────
   prepare(sql) {
     let stmt = this._stmtCache.get(sql);
@@ -149,4 +163,4 @@ class SqliteDatabase extends Database {
   }
 }
 
-module.exports = { SqliteDatabase };
+module.exports = { SqliteDatabase, openSqlite: (filename) => new SqliteDatabase(filename) };
