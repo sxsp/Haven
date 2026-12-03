@@ -1,0 +1,63 @@
+// Dopame platform adaptations for the app page.
+//
+// - The runtime has no WebRTC: hide every voice/screen-share entry point so
+//   nobody can start a call that cannot connect. The scripts stay loaded, so
+//   references such as `new VoiceManager(...)` keep working.
+// - External links open in the system browser through acde:open instead of
+//   navigating the app window (which has no address bar).
+// - Hide network/update admin panels that cannot work inside a packaged app
+//   (self-update, DDNS, tunnel, FCM, extension updates).
+// - Mark the one-time promos as seen so they stop covering the sidebar.
+
+const flags = {
+  haven_desktop_promo_dismissed: '1',
+  haven_ab_promo_nodisplay: '1',
+  haven_recovery_notice_v1: '1',
+}
+for (const [key, value] of Object.entries(flags)) {
+  try { if (localStorage.getItem(key) === null) localStorage.setItem(key, value) } catch { /* storage unavailable */ }
+}
+// Let the app's one-time legacy-pref migration run again so these flags reach
+// the server-side prefs even for browsers that already migrated once.
+try { localStorage.removeItem('haven_promo_prefs_migrated') } catch { /* storage unavailable */ }
+
+const style = document.createElement('style')
+style.textContent = `
+  /* No WebRTC in the Dopame runtime. */
+  #voice-bar, #voice-panel, #voice-settings-panel, #voice-join-btn,
+  #voice-join-mobile, #voice-active-indicator, #right-sidebar-voice,
+  #voice-mute-btn, #voice-deafen-btn, #voice-mute-btn-header,
+  #voice-deafen-btn-header, #voice-btn, #voice-record-bar,
+  .voice-controls, .sb-sidebar { display: none !important; }
+  label.checkbox-row:has(#new-channel-voice) { display: none !important; }
+  #update-banner { display: none !important; }
+
+  /* Packaged app: these admin panels manage the host machine or download
+     updates; neither exists here. */
+  [data-target="section-update"], [data-target="section-extension-updates"],
+  [data-target="section-tunnel"], [data-target="section-push"],
+  [data-target="section-large-server"], [data-target="section-call-settings"],
+  [data-target="section-desktop-app"], [data-target="section-connectivity"],
+  #section-update, #section-extension-updates, #section-tunnel, #section-push,
+  #section-large-server, #section-call-settings, #section-desktop-app,
+  #section-connectivity { display: none !important; }
+`
+document.head.appendChild(style)
+
+let openLink = null
+import('acde:open')
+  .then((module) => { openLink = module.open || module.default || null })
+  .catch(() => { /* not running in Dopame (plain browser preview) */ })
+
+document.addEventListener('click', (event) => {
+  const anchor = event.target instanceof Element ? event.target.closest('a[href]') : null
+  if (!anchor) return
+  let url
+  try { url = new URL(anchor.getAttribute('href'), location.href) } catch { return }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return
+  if (url.origin === location.origin) return
+  event.preventDefault()
+  event.stopPropagation()
+  if (openLink) openLink({ kind: 'open-link', url: url.href }).catch(() => {})
+  else window.open(url.href, '_blank', 'noopener,noreferrer')
+}, true)
