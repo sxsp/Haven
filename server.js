@@ -701,6 +701,9 @@ if (RUFFLE_DIR) {
 app.use('/games/roms', express.static(GAMES_ROMS_DIR, { dotfiles: 'deny', maxAge: 0 }));
 
 // ── Static files with caching ────────────────────────────
+// The runtime does not follow @import, so style.css is served with its
+// imports inlined (see src/styleBundle.js) before the static mount.
+app.get('/css/haven.css', require('./src/styleBundle')(WEB_ROOT));
 app.use(express.static(path.join(WEB_ROOT), {
   dotfiles: 'deny',       // block .env, .git, etc.
   etag: true,             // ETag for conditional requests
