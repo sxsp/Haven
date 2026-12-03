@@ -68,6 +68,16 @@ style.textContent = `
   }
   .profile-popup { contain: paint; overscroll-behavior: contain; }
 
+  /* The Dark Souls (Embers) theme animates three full-window gradients;
+     the runtime repaints them on every frame and drops the sign-in page to
+     ~40fps. Keep the static campfire glow, drop the flicker. */
+  [data-theme="darksouls"] .fx-ds-fireline,
+  [data-theme="darksouls"] .fx-ds-ambient,
+  [data-theme="darksouls"] .fx-main-layer,
+  [data-theme="darksouls"] .main::before,
+  [data-theme="darksouls"] .main::after,
+  [data-theme="darksouls"] .sidebar::after { animation: none !important; }
+
   /* Packaged app: these admin panels manage the host machine or download
      updates; neither exists here. */
   [data-target="section-update"], [data-target="section-extension-updates"],
