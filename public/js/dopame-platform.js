@@ -77,6 +77,10 @@ style.textContent = `
   [data-theme="darksouls"] .main::before,
   [data-theme="darksouls"] .main::after,
   [data-theme="darksouls"] .sidebar::after { animation: none !important; }
+  /* The ember canvas is a fixed full-window layer; the runtime paints it
+     over the page (opaque black) instead of behind it. Hide the canvas and
+     keep the static glow gradients. */
+  #fx-ds-embers { display: none !important; }
 
   /* Packaged app: these admin panels manage the host machine or download
      updates; neither exists here. */
