@@ -47,11 +47,26 @@ style.textContent = `
   /* The runtime's scroller paints children past the card edge while the
      profile editor is scrolled. Force a paint clip on the two profile
      surfaces so nothing can render outside the rounded card. */
-  #rename-modal .modal, .profile-popup {
+  #rename-modal .modal {
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  #rename-modal .profile-modal-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 1.75rem;
+    border-radius: 0.75rem;
     contain: paint;
     overscroll-behavior: contain;
+    clip-path: inset(0 round 0.75rem);
   }
-  #rename-modal .modal { overflow-x: hidden; overflow-y: auto; }
+  .profile-popup { contain: paint; overscroll-behavior: contain; }
 
   /* Packaged app: these admin panels manage the host machine or download
      updates; neither exists here. */
