@@ -81,6 +81,14 @@ style.textContent = `
      over the page (opaque black) instead of behind it. Hide the canvas and
      keep the static glow gradients. */
   #fx-ds-embers { display: none !important; }
+  /* The settings header is a sticky opaque band; the runtime paints its
+     square corners over the modal's rounded top. Round the band itself (and
+     the bottom of the layout) instead of relying on the parent clip. */
+  #settings-modal .settings-header { border-radius: 0.75rem 0.75rem 0 0; }
+  #settings-modal .settings-layout {
+    border-radius: 0 0 0.75rem 0.75rem;
+    overflow: hidden;
+  }
 
   /* Packaged app: these admin panels manage the host machine or download
      updates; neither exists here. */
