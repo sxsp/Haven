@@ -23,6 +23,20 @@
   }
   let _appUrl = _buildAppUrl();
 
+  // Dopame clears sessionStorage (and window.name) on every navigation, so
+  // hand the one-time E2E wrapping key to the app page in the URL fragment.
+  // The app stores and removes it before it does anything else.
+  function _openApp() {
+    let wrap = null;
+    try { wrap = sessionStorage.getItem('haven_e2e_wrap'); } catch { /* storage unavailable */ }
+    // Dopame drops sessionStorage on navigation, so leave a short-lived copy
+    // for the app page to take and delete on load.
+    if (wrap) {
+      try { localStorage.setItem('haven_e2e_wrap_once', JSON.stringify({ key: wrap, at: Date.now() })); } catch { /* storage unavailable */ }
+    }
+    window.location.href = _appUrl;
+  }
+
   // (#12) A returning SSO callback stashes its session here and bounces to
   // this page. Claim it before the already-logged-in check below, so an old
   // token in localStorage can't send us to the app and strand a fresh login
@@ -41,7 +55,7 @@
 
   // If already logged in, redirect to app
   if (!_oidcHandoff && localStorage.getItem('haven_token')) {
-    window.location.href = _appUrl;
+    _openApp();
     return;
   }
 
@@ -57,12 +71,12 @@
       sessionStorage.removeItem('haven_e2e_wrap');
       showE2EPassStep(true, (wrapKey) => {
         if (wrapKey) sessionStorage.setItem('haven_e2e_wrap', wrapKey);
-        window.location.href = _appUrl;
+        _openApp();
       }, 'auth.e2e_pass.unlock_desc_own');
       return;
     }
     sessionStorage.setItem('haven_e2e_wrap', await deriveE2EWrappingKey(password));
-    window.location.href = _appUrl;
+    _openApp();
   }
 
   // ── E2E wrapping key derivation (mirrors HavenE2E.deriveWrappingKey) ───
@@ -967,7 +981,7 @@
         localStorage.setItem('haven_token', data.token);
         localStorage.setItem('haven_user', JSON.stringify(data.user));
         localStorage.setItem('haven_eula_accepted', '2.0');
-        window.location.href = _appUrl;
+        _openApp();
       } catch (err) {
         showError(t('auth.errors.connection_error'));
       }
@@ -1107,7 +1121,7 @@
       localStorage.setItem('haven_token', data.token);
       localStorage.setItem('haven_user', JSON.stringify(data.user));
       localStorage.setItem('haven_eula_accepted', '2.0');
-      window.location.href = _appUrl;
+      _openApp();
     } catch (err) {
       showError(t('auth.errors.connection_error'));
     }
@@ -1192,7 +1206,7 @@
         localStorage.setItem('haven_user', JSON.stringify(data.user));
         localStorage.setItem('haven_eula_accepted', '2.0');
         sessionStorage.removeItem('haven_e2e_wrap');
-        window.location.href = _appUrl;
+        _openApp();
       } catch {
         showError(t('auth.errors.connection_error'));
       }
@@ -1282,7 +1296,7 @@
       else sessionStorage.removeItem('haven_e2e_wrap');
       localStorage.setItem('haven_token', _oidcHandoff.token);
       localStorage.setItem('haven_user', JSON.stringify(_oidcHandoff.user));
-      window.location.href = _appUrl;
+      _openApp();
     });
   }
 })();

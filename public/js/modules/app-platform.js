@@ -1,3 +1,20 @@
+// auth.js leaves the one-time E2E wrapping key in localStorage because
+// Dopame clears sessionStorage on navigation. Claim it before the app starts.
+function takeWrappingKey() {
+  // auth.js leaves the one-time password-derived key here; Dopame clears
+  // sessionStorage on navigation. Take it, then remove it from storage.
+  try {
+    const raw = localStorage.getItem('haven_e2e_wrap_once');
+    if (!raw) return;
+    localStorage.removeItem('haven_e2e_wrap_once');
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved.key !== 'string') return;
+    if (!Number.isFinite(saved.at) || Date.now() - saved.at > 120000) return;
+    sessionStorage.setItem('haven_e2e_wrap', saved.key);
+  } catch { /* storage unavailable or malformed */ }
+}
+takeWrappingKey();
+
 export default {
 
 // ── Mark-Read Helper ──────────────────────────────────
