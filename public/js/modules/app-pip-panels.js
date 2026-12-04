@@ -34,6 +34,8 @@ _bindThreadAndDmPanels() {
   if (dmPipSend) dmPipSend.addEventListener('click', () => this._sendDMPiPMessage?.());
   const dmPipInput = document.getElementById('dm-pip-input');
   if (dmPipInput) dmPipInput.addEventListener('keydown', (e) => {
+    // Enter during an IME composition commits the composition, not the message.
+    if (e.isComposing || e.keyCode === 229) return;
     // Autocomplete navigation/insert hijacks first. (#5296)
     if (this._handleAutocompleteKeydown(e)) return;
     if (this._composerListKey(e, dmPipInput)) return;

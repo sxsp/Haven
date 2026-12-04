@@ -26,6 +26,10 @@ _bindComposer() {
   }
 
   msgInput.addEventListener('keydown', (e) => {
+    // Enter while an IME is composing commits the composition; it must not
+    // send the message or pick an autocomplete entry.
+    if (e.isComposing || e.keyCode === 229) return;
+
     // If emoji dropdown is visible, hijack arrow keys, enter, tab, escape
     const emojiDd = document.getElementById('emoji-dropdown');
     if (emojiDd && emojiDd.style.display !== 'none') {
@@ -348,6 +352,7 @@ _bindComposerModals() {
 // Shared keydown handler for any input that supports @mention / :emoji /
 // /slash autocomplete. Returns true if the event was consumed. (#5296)
 _handleAutocompleteKeydown(e) {
+  if (e.isComposing || e.keyCode === 229) return false;
   const emojiDd = document.getElementById('emoji-dropdown');
   if (emojiDd && emojiDd.style.display !== 'none') {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {

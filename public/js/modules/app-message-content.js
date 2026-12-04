@@ -1187,6 +1187,7 @@ _startEditMessage(msgEl, msgId) {
 
   textarea.addEventListener('keydown', (e) => {
     e.stopPropagation();
+    if (e.isComposing || e.keyCode === 229) return;
 
     // Ctrl/Cmd+E toggles the emoji picker for this edit. The global shortcut
     // in app-ui.js can't fire here because we stopPropagation above, so it's
